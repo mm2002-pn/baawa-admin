@@ -76,12 +76,12 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-full flex flex-col p-6 bg-white w-72 flex-shrink-0 z-50 border-r border-slate-100 transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 h-dvh flex flex-col p-6 bg-white w-72 flex-shrink-0 z-50 border-r border-slate-100 transition-transform duration-300 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Logo & Header */}
-        <div className="flex flex-col gap-2 mb-10 px-2">
+        <div className="flex flex-col gap-2 mb-8 px-2 shrink-0">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 bg-blue-600 rounded-lg flex items-center justify-center">
               <img src={logoBaawa} alt="BAAWA Logo" className="h-full w-full object-cover" />
@@ -97,8 +97,9 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1">
+        {/* Navigation : seule cette zone défile, pour que le bas du menu
+            (nouveau signalement, déconnexion) reste visible sur un petit écran */}
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-1">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -127,7 +128,7 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </nav>
 
         {/* Footer Actions */}
-        <div className="mt-auto space-y-4">
+        <div className="shrink-0 mt-4 pt-4 border-t border-slate-100 space-y-4">
           {user?.role !== Role.ADMIN_SCHOOL && (
             <button
               onClick={() => {
