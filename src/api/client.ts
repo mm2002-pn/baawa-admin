@@ -26,6 +26,36 @@ apiClient.interceptors.request.use(
   }
 )
 
+// Le backend fait tourner le jeton de rafraîchissement : chaque appel à
+// /auth/refresh révoque l'ancien et en renvoie un nouveau, qu'il faut garder.
+// Plusieurs requêtes peuvent recevoir un 401 en même temps : elles attendent
+// toutes le même rafraîchissement au lieu d'envoyer chacune l'ancien jeton.
+let refreshInFlight: Promise<string> | null = null
+
+const PUBLIC_AUTH_ROUTES = ['/auth/classic-login', '/auth/refresh', '/auth/forgot-password', '/auth/reset-password']
+
+function refreshAccessToken(): Promise<string> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const { refreshToken } = useAuthStore.getState()
+      if (!refreshToken) throw new Error('Aucun jeton de rafraîchissement')
+
+      const response = await axios.post(`${baseURL}/auth/refresh`, {
+        refreshToken,
+      })
+      const data = response.data?.data ?? response.data
+      if (!data?.accessToken || !data?.refreshToken) {
+        throw new Error('Réponse de rafraîchissement incomplète')
+      }
+      useAuthStore.getState().setTokens(data.accessToken, data.refreshToken)
+      return data.accessToken as string
+    })().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
+
 // Response interceptor - Handle errors and token refresh
 apiClient.interceptors.response.use(
   (response) => {
@@ -33,31 +63,21 @@ apiClient.interceptors.response.use(
   },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
+    const isPublicAuthCall = PUBLIC_AUTH_ROUTES.some((route) => originalRequest?.url?.startsWith(route))
 
-    // If 401 and haven't retried yet, try to refresh token
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // 401 : le jeton d'accès a expiré → un seul essai de rafraîchissement.
+    // Pas pour les appels publics (un mauvais mot de passe renvoie aussi 401).
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isPublicAuthCall) {
       originalRequest._retry = true
 
       try {
-        const { refreshToken } = useAuthStore.getState()
-        if (refreshToken) {
-          // Try to refresh the token
-          const response = await axios.post(`${baseURL}/auth/refresh`, {
-            refresh_token: refreshToken,
-          })
-
-          const newAccessToken = response.data.data?.accessToken || response.data.accessToken
-          useAuthStore.getState().setAccessToken(newAccessToken)
-
-          // Retry original request
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
-          return apiClient(originalRequest)
-        }
-      } catch (refreshError) {
-        // Refresh failed, logout user
+        const newAccessToken = await refreshAccessToken()
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
+        return apiClient(originalRequest)
+      } catch {
+        // Session terminée (durée maximale atteinte, déconnexion, compte désactivé) :
+        // on vide la session ; ProtectedRoute renvoie vers /login.
         useAuthStore.getState().logout()
-        // Optionally redirect to login - but use proper routing, not window.location
-        // The ProtectedRoute component will handle this
       }
     }
 

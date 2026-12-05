@@ -10,6 +10,7 @@ export interface AuthState {
 
   setAuth: (user: User, accessToken: string, refreshToken: string) => void
   setAccessToken: (accessToken: string) => void
+  setTokens: (accessToken: string, refreshToken: string) => void
   setUser: (user: User) => void
   logout: () => void
   isAdmin: () => boolean
@@ -35,6 +36,10 @@ export const useAuthStore = create<AuthState>()(
 
       setAccessToken: (accessToken: string) => {
         set({ accessToken })
+      },
+
+      setTokens: (accessToken: string, refreshToken: string) => {
+        set({ accessToken, refreshToken })
       },
 
       setUser: (user: User) => {
