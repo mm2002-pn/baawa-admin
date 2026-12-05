@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AdminLayout } from '../../components/layout/AdminLayout'
 import { PlanFormDialog } from '../../components/billing/BillingDialogs'
+import { PlanRequestsPanel } from '../../components/billing/PlanRequestsPanel'
 import {
   Btn, ConfirmDialog, EmptyState, IconBtn, Loading, PageContainer, Panel, Pill, StatCard,
 } from '../../components/ui/kit'
@@ -33,6 +34,8 @@ export default function PlansListPage() {
           />
           <StatCard icon="payments" label="Encaissé ce mois-ci" value={stats ? fcfa(stats.revenueThisMonth) : '—'} />
         </div>
+
+        <PlanRequestsPanel />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-[13.5px] text-[#667085] max-w-[620px]">
