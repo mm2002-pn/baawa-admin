@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient, QueryClient } from '@tanstack/react-query'
-import { plansService, trackersService } from '../api/services/trackersService'
-import { CreateSubscriptionDto, DirectSaleDto, PlanInput } from '../api/types'
+import { planRequestsService, plansService, trackersService } from '../api/services/trackersService'
+import { ApprovePlanRequestDto, CreateSubscriptionDto, DirectSaleDto, PlanInput, PlanRequestStatus } from '../api/types'
 import { useToast } from './useToast'
 
 const errorMessage = (e: any, fallback: string) => {
@@ -13,6 +13,7 @@ function invalidateBilling(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ['trackers'] })
   qc.invalidateQueries({ queryKey: ['plans'] })
   qc.invalidateQueries({ queryKey: ['subscriptions'] })
+  qc.invalidateQueries({ queryKey: ['plan-requests'] })
 }
 
 // ========== Formules ==========
@@ -97,6 +98,49 @@ export function useCancelSubscription() {
       toast.success('Abonnement annulé')
     },
     onError: (e: any) => toast.error(errorMessage(e, "Erreur lors de l'annulation")),
+  })
+}
+
+// ========== Demandes des parents ==========
+
+export function usePlanRequests(status?: PlanRequestStatus) {
+  return useQuery({
+    queryKey: ['plan-requests', status ?? 'all'],
+    queryFn: () => planRequestsService.getAll(status),
+    // Une demande peut arriver pendant que l'écran est ouvert
+    refetchInterval: 60_000,
+  })
+}
+
+export function useApprovePlanRequest() {
+  const qc = useQueryClient()
+  const { toast } = useToast()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ApprovePlanRequestDto }) => planRequestsService.approve(id, data),
+    onSuccess: () => {
+      invalidateBilling(qc)
+      toast.success('Paiement enregistré, formule activée. Le parent est prévenu.')
+    },
+    onError: (e: any) => {
+      qc.invalidateQueries({ queryKey: ['plan-requests'] })
+      toast.error(errorMessage(e, "Erreur lors de l'activation"))
+    },
+  })
+}
+
+export function useRejectPlanRequest() {
+  const qc = useQueryClient()
+  const { toast } = useToast()
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) => planRequestsService.reject(id, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['plan-requests'] })
+      toast.success('Demande refusée. Le parent est prévenu.')
+    },
+    onError: (e: any) => {
+      qc.invalidateQueries({ queryKey: ['plan-requests'] })
+      toast.error(errorMessage(e, 'Erreur lors du refus'))
+    },
   })
 }
 

@@ -576,6 +576,43 @@ export interface CreateSubscriptionDto {
   startsAt?: string
 }
 
+export type PlanRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+
+/** Formule choisie par un parent dans l'app, à activer une fois le paiement reçu. */
+export interface PlanRequest {
+  id: string
+  trackerId: string
+  periods: number
+  /** Montant attendu, en FCFA (tarif × périodes) */
+  amount: number
+  status: PlanRequestStatus
+  rejectReason?: string | null
+  createdAt: string
+  handledAt?: string | null
+  plan: { id: string; name: string; price: number; periodMonths: number; maxZones: number }
+  tracker: {
+    id: string
+    imei: string
+    label?: string | null
+    ownerPhone?: string | null
+    owner?: { id: string; firstName: string; lastName: string; phoneNumber: string } | null
+    student?: { id: string; firstName: string; lastName: string } | null
+    school?: { id: string; name: string } | null
+  }
+}
+
+export interface PlanRequestList {
+  data: PlanRequest[]
+  /** Demandes en attente, quel que soit le filtre */
+  pending: number
+}
+
+export interface ApprovePlanRequestDto {
+  paymentMethod: PaymentMethod
+  amount?: number
+  paymentReference?: string
+}
+
 export interface SubscriptionStats {
   covered: number
   uncovered: number

@@ -1,6 +1,6 @@
 import { apiClient } from '../client'
 import {
-  AlarmStatusFilter, BulkCreateTrackersResult, CommandTemplate, CommandTemplateInput, CreateSubscriptionDto, CreateTrackerDto, DirectSaleDto,
+  AlarmStatusFilter, ApprovePlanRequestDto, BulkCreateTrackersResult, PlanRequestList, PlanRequestStatus, CommandTemplate, CommandTemplateInput, CreateSubscriptionDto, CreateTrackerDto, DirectSaleDto,
   FleetPositionEntry, Paged, Plan, PlanInput, SchoolTracker, SendCommandDto, SendCommandResult, Subscription,
   SubscriptionStats, Tracker, TrackerAlarm, TrackerCommandList, TrackerFilters, TrackerStats, UpdateTrackerDto,
 } from '../types'
@@ -120,6 +120,21 @@ export const plansService = {
   },
   remove: async (id: string): Promise<void> => {
     await apiClient.delete(`/plans/${id}`)
+  },
+}
+
+/** Demandes de formule faites par les parents — réservé à l'admin BAAWA. */
+export const planRequestsService = {
+  getAll: async (status?: PlanRequestStatus): Promise<PlanRequestList> => {
+    const res = await apiClient.get(`/plan-requests${toQuery({ status })}`)
+    return (res as any).data
+  },
+  approve: async (id: string, data: ApprovePlanRequestDto): Promise<Subscription> => {
+    const res = await apiClient.post(`/plan-requests/${id}/approve`, data)
+    return (res as any).data
+  },
+  reject: async (id: string, reason?: string): Promise<void> => {
+    await apiClient.post(`/plan-requests/${id}/reject`, { reason })
   },
 }
 
