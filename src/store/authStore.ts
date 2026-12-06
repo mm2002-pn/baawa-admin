@@ -13,8 +13,10 @@ export interface AuthState {
   isSchoolAdmin: () => boolean
 }
 
+type PersistedAuth = Pick<AuthState, 'user' | 'isAuthenticated'>
+
 export const useAuthStore = create<AuthState>()(
-  persist(
+  persist<AuthState, [], [], PersistedAuth>(
     (set, get) => ({
       user: null,
       isAuthenticated: false,
@@ -51,7 +53,7 @@ export const useAuthStore = create<AuthState>()(
         setItem: (key, value) => sessionStorage.setItem(key, JSON.stringify(value)),
         removeItem: (key) => sessionStorage.removeItem(key),
       },
-      partialize: (state) => ({
+      partialize: (state): PersistedAuth => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
