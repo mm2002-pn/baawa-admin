@@ -40,10 +40,10 @@ function showDesktopNotification(title: string, body: string, urgent = false) {
 export function useRealtimeNotifications() {
   const queryClient = useQueryClient()
   const { toast } = useToast()
-  const accessToken = useAuthStore((s) => s.accessToken)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   useEffect(() => {
-    if (!accessToken) return
+    if (!isAuthenticated) return
 
     // Demander la permission des notifications bureau (une seule fois)
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
@@ -51,7 +51,7 @@ export function useRealtimeNotifications() {
     }
 
     socket = io(SOCKET_URL, {
-      auth: { token: accessToken },
+      withCredentials: true,
       transports: ['websocket'],
     })
 
@@ -88,5 +88,5 @@ export function useRealtimeNotifications() {
       socket?.disconnect()
       socket = null
     }
-  }, [accessToken, queryClient, toast])
+  }, [isAuthenticated, queryClient, toast])
 }
