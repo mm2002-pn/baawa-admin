@@ -37,7 +37,7 @@ export default function LoginPage() {
       setIsLoading(true)
       const response = await authService.login(data)
       const authData = response.data
-      setAuth(authData.user)
+      setAuth(authData.user, authData.accessToken, authData.refreshToken)
       toast.success('Connexion réussie')
       setTimeout(() => navigate('/', { replace: true }), 100)
     } catch (error: any) {

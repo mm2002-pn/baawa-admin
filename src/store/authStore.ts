@@ -4,25 +4,42 @@ import { User, Role } from '../api/types'
 
 export interface AuthState {
   user: User | null
+  accessToken: string | null
+  refreshToken: string | null
   isAuthenticated: boolean
 
-  setAuth: (user: User) => void
+  setAuth: (user: User, accessToken: string, refreshToken: string) => void
+  setAccessToken: (accessToken: string) => void
+  setTokens: (accessToken: string, refreshToken: string) => void
   setUser: (user: User) => void
   logout: () => void
   isAdmin: () => boolean
   isSchoolAdmin: () => boolean
 }
 
-type PersistedAuth = Pick<AuthState, 'user' | 'isAuthenticated'>
-
 export const useAuthStore = create<AuthState>()(
-  persist<AuthState, [], [], PersistedAuth>(
+  persist(
     (set, get) => ({
       user: null,
+      accessToken: null,
+      refreshToken: null,
       isAuthenticated: false,
 
-      setAuth: (user: User) => {
-        set({ user, isAuthenticated: true })
+      setAuth: (user: User, accessToken: string, refreshToken: string) => {
+        set({
+          user,
+          accessToken,
+          refreshToken,
+          isAuthenticated: true,
+        })
+      },
+
+      setAccessToken: (accessToken: string) => {
+        set({ accessToken })
+      },
+
+      setTokens: (accessToken: string, refreshToken: string) => {
+        set({ accessToken, refreshToken })
       },
 
       setUser: (user: User) => {
@@ -30,7 +47,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ user: null, isAuthenticated: false })
+        set({
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+          isAuthenticated: false,
+        })
       },
 
       isAdmin: () => {
@@ -45,16 +67,10 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-store',
-      storage: {
-        getItem: (key) => {
-          const value = sessionStorage.getItem(key)
-          return value ? JSON.parse(value) : null
-        },
-        setItem: (key, value) => sessionStorage.setItem(key, JSON.stringify(value)),
-        removeItem: (key) => sessionStorage.removeItem(key),
-      },
-      partialize: (state): PersistedAuth => ({
+      partialize: (state) => ({
         user: state.user,
+        accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
         isAuthenticated: state.isAuthenticated,
       }),
     }
