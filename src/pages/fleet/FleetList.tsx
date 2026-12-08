@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/layout/AdminLayout'
 import { AddTrackersDialog, EditTrackerDialog, TrackerSchoolDialog } from '../../components/trackers/FleetDialogs'
 import { DirectSaleDialog, SubscriptionDialog } from '../../components/billing/BillingDialogs'
 import { CommandDialog } from '../../components/trackers/CommandDialog'
+import { ActivationCodeDialog } from '../../components/trackers/ActivationCodeDialog'
 import { TrackerStatePill } from '../../components/trackers/TrackerBits'
 import {
   Btn, ConfirmDialog, EmptyState, IconBtn, Loading, PageContainer, Panel, Pill, SearchInput, Segmented, StatCard,
@@ -38,6 +39,7 @@ export default function FleetListPage() {
   const [subscribing, setSubscribing] = useState<Tracker | null>(null)
   const [selling, setSelling] = useState<Tracker | null>(null)
   const [returning, setReturning] = useState<Tracker | null>(null)
+  const [activating, setActivating] = useState<Tracker | null>(null)
   const sync = useSyncTracker()
   const remove = useDeleteTracker()
 
@@ -220,13 +222,13 @@ export default function FleetListPage() {
                   {!t.schoolId && t.studentId && (
                     <IconBtn icon="assignment_return" label="Reprendre le boîtier (retour en stock)" tone="blue" onClick={() => setReturning(t)} />
                   )}
-                  <IconBtn
-                    icon="move_down"
-                    label={t.studentId ? "Porté par un enfant : il doit d'abord être retiré ou repris" : 'Affecter à une école'}
-                    tone="blue"
-                    disabled={!!t.studentId}
-                    onClick={() => setMoving(t)}
-                  />
+                  {/* Porté par un enfant, le boîtier ne change pas d'école (« Supprimer », grisé, dit pourquoi) :
+                      cette place sert au code pour le parent, sans élargir la ligne */}
+                  {t.studentId ? (
+                    <IconBtn icon="key" label="Code d'activation pour le parent" tone="blue" onClick={() => setActivating(t)} />
+                  ) : (
+                    <IconBtn icon="move_down" label="Affecter à une école" tone="blue" onClick={() => setMoving(t)} />
+                  )}
                   <IconBtn icon="edit" label="Modifier" tone="blue" onClick={() => setEditing(t)} />
                   <IconBtn
                     icon="delete"
@@ -268,6 +270,7 @@ export default function FleetListPage() {
       {commanding && commanding !== 'batch' && <CommandDialog tracker={commanding} onClose={() => setCommanding(null)} />}
       {subscribing && <SubscriptionDialog tracker={subscribing} onClose={() => setSubscribing(null)} />}
       {selling && <DirectSaleDialog tracker={selling} onClose={() => setSelling(null)} />}
+      {activating && <ActivationCodeDialog tracker={activating} scope="fleet" onClose={() => setActivating(null)} />}
 
       <ConfirmDialog
         open={!!returning}

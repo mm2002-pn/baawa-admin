@@ -1,6 +1,6 @@
 import { apiClient } from '../client'
 import {
-  AlarmStatusFilter, ApprovePlanRequestDto, BulkCreateTrackersResult, PlanRequestList, PlanRequestStatus, CommandTemplate, CommandTemplateInput, CreateSubscriptionDto, CreateTrackerDto, DirectSaleDto,
+  ActivationCode, AlarmStatusFilter, ApprovePlanRequestDto, BulkCreateTrackersResult, PlanRequestList, PlanRequestStatus, CommandTemplate, CommandTemplateInput, CreateSubscriptionDto, CreateTrackerDto, DirectSaleDto,
   FleetPositionEntry, Paged, Plan, PlanInput, SchoolTracker, SendCommandDto, SendCommandResult, Subscription,
   SubscriptionStats, Tracker, TrackerAlarm, TrackerCommandList, TrackerFilters, TrackerStats, UpdateTrackerDto,
 } from '../types'
@@ -57,6 +57,10 @@ export const trackersService = {
   },
   returnDirect: async (id: string): Promise<Tracker> => {
     const res = await apiClient.post(`/trackers/${id}/direct-return`, {})
+    return (res as any).data
+  },
+  createActivationCode: async (id: string): Promise<ActivationCode> => {
+    const res = await apiClient.post(`/trackers/${id}/activation-code`, {})
     return (res as any).data
   },
   getSubscriptions: async (id: string): Promise<Subscription[]> => {
@@ -154,6 +158,10 @@ export const mySchoolTrackersService = {
   },
   unassign: async (id: string): Promise<Tracker> => {
     const res = await apiClient.post(`/my-school/trackers/${id}/unassign`, {})
+    return (res as any).data
+  },
+  createActivationCode: async (id: string): Promise<ActivationCode> => {
+    const res = await apiClient.post(`/my-school/trackers/${id}/activation-code`, {})
     return (res as any).data
   },
   getAlarms: async (status: AlarmStatusFilter = 'open', page = 1, limit = 20): Promise<Paged<TrackerAlarm>> => {

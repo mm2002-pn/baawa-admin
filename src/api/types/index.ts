@@ -445,6 +445,19 @@ export interface Tracker {
 /** Boîtier d'une école, avec son état en direct. */
 export type SchoolTracker = Tracker & TrackerLive
 
+/**
+ * Code à remettre au parent : il le saisit dans l'app pour rattacher le boîtier à son compte.
+ * Affiché une seule fois ; en créer un nouveau annule le précédent.
+ */
+export interface ActivationCode {
+  code: string
+  trackerId: string
+  child: { firstName: string; lastName: string }
+  createdAt: string
+  /** Déjà rattaché au compte d'un parent : aucun autre compte ne pourra utiliser le code */
+  alreadyLinked: boolean
+}
+
 export interface TrackerStats {
   total: number
   inStock: number
