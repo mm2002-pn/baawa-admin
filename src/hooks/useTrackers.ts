@@ -244,6 +244,21 @@ export function useUnassignTracker() {
   })
 }
 
+// ========== Code d'activation (admin BAAWA et école) ==========
+
+/**
+ * Crée le code d'activation d'un boîtier porté par un enfant, et annule le précédent.
+ * `school` : boîtier de l'école du compte connecté ; `fleet` : n'importe quel boîtier du parc.
+ */
+export function useCreateActivationCode(scope: 'fleet' | 'school') {
+  const { toast } = useToast()
+  return useMutation({
+    mutationFn: (id: string) =>
+      scope === 'school' ? mySchoolTrackersService.createActivationCode(id) : trackersService.createActivationCode(id),
+    onError: (e: any) => toast.error(errorMessage(e, "Erreur lors de la création du code d'activation")),
+  })
+}
+
 // ========== Alarmes ==========
 
 export function useAlarms(status: AlarmStatusFilter, page = 1) {

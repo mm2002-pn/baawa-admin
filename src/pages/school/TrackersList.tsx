@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminLayout } from '../../components/layout/AdminLayout'
 import { Battery, TrackerStatePill, TrackingPill } from '../../components/trackers/TrackerBits'
+import { ActivationCodeDialog } from '../../components/trackers/ActivationCodeDialog'
 import {
   Btn, ConfirmDialog, Dialog, EmptyState, ErrorNote, Field, IconBtn, Loading, PageContainer, Panel, Pill,
   Segmented, StatCard,
@@ -119,6 +120,7 @@ export default function SchoolTrackersPage() {
   const [assigning, setAssigning] = useState<SchoolTracker | null>(null)
   const [editing, setEditing] = useState<SchoolTracker | null>(null)
   const [removing, setRemoving] = useState<SchoolTracker | null>(null)
+  const [activating, setActivating] = useState<SchoolTracker | null>(null)
 
   const all = trackers ?? []
   const assigned = all.filter((t) => t.studentId)
@@ -210,6 +212,9 @@ export default function SchoolTrackersPage() {
                   ) : (
                     <Btn size="sm" icon="person_add" disabled={t.state !== 'ACTIVE'} onClick={() => setAssigning(t)}>Attribuer</Btn>
                   )}
+                  {t.student && (
+                    <IconBtn icon="key" label="Code d'activation pour le parent" tone="blue" onClick={() => setActivating(t)} />
+                  )}
                   <IconBtn icon="edit" label="Modifier l'étiquette ou l'état" tone="blue" onClick={() => setEditing(t)} />
                 </div>
               </div>
@@ -220,6 +225,7 @@ export default function SchoolTrackersPage() {
 
       {assigning && <AssignDialog tracker={assigning} onClose={() => setAssigning(null)} />}
       {editing && <EditDialog tracker={editing} onClose={() => setEditing(null)} />}
+      {activating && <ActivationCodeDialog tracker={activating} scope="school" onClose={() => setActivating(null)} />}
 
       <ConfirmDialog
         open={!!removing}
